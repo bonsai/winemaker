@@ -1,0 +1,1 @@
+{"root":["./src/App.tsx","./src/SettingPanel.tsx","./src/TaskViewer.tsx","./src/i18n.ts","./src/main.tsx","./src/sfx.ts","./src/vite-env.d.ts","./src/game/engine.ts","./src/game/physics.ts","./src/game/types.ts"],"version":"5.9.3"}

@@ -1,0 +1,206 @@
+# Bio-Alchemy Simulator Ontology
+# Defines the domain model for the alchemy simulation game
+
+# ==========================================
+# Core Entities
+# ==========================================
+
+types:
+  # Physical elements in the game world
+  Element:
+    description: "Physical substances that occupy grid cells"
+    properties:
+      name: string
+      symbol: string
+      specific_gravity: float  # relative gravity (water = 1.0)
+      phase: Enum[Solid, Liquid, Gas]
+      behavior: Enum[Fall, Float, Static, Swap]
+      
+  # Game actions / player interactions
+  Action:
+    description: "Player-driven actions in the game"
+    properties:
+      name: string
+      type: Enum[Select, Swap, Photosynthesize, Disinfect]
+      target: Enum[Element, GridCell]
+      effect: String
+      
+  # Game states
+  State:
+    description: "Current state of the game"
+    properties:
+      name: string
+      status: Enum[Playing, Won, Cleared, Debugging]
+      
+  # Visual representations
+  Visual:
+    description: "Graphical representation of game objects"
+    properties:
+      name: string
+      type: Enum[Symbol, Color, Shape]
+      element: Element
+      
+# ==========================================
+# Domain Classes
+# ==========================================
+
+class Element:
+  name: str
+  symbol: str
+  specific_gravity: float
+  phase: str
+  behavior: str
+  
+  H2O:
+    name: "Water"
+    symbol: "H₂O"
+    specific_gravity: 1.0
+    phase: "Liquid"
+    behavior: "Fall"
+    
+  CO2:
+    name: "Carbon Dioxide"
+    symbol: "CO₂"
+    specific_gravity: 0.00198
+    phase: "Gas"
+    behavior: "Float"
+    
+  LIGHT:
+    name: "Light"
+    symbol: "☀"
+    specific_gravity: 0.00143
+    phase: "Gas"
+    behavior: "Float"
+    
+  YEAST:
+    name: "Yeast"
+    symbol: "🦠"
+    specific_gravity: 1.1
+    phase: "Solid"
+    behavior: "Static"
+    
+  GLUCOSE:
+    name: "Glucose"
+    symbol: "C₆"
+    specific_gravity: 1.54
+    phase: "Solid"
+    behavior: "Static"
+    
+  ALCOHOL:
+    name: "Alcohol"
+    symbol: "🍷"
+    specific_gravity: 0.789
+    phase: "Liquid"
+    behavior: "Static"
+    
+  O2:
+    name: "Oxygen"
+    symbol: "O₂"
+    specific_gravity: 0.001
+    phase: "Gas"
+    behavior: "Float"
+    
+  PEST:
+    name: "Pest"
+    symbol: "🐛"
+    specific_gravity: 1.05
+    phase: "Solid"
+    behavior: "Fall"
+    
+  NH3:
+    name: "Ammonia"
+    symbol: "NH₃"
+    specific_gravity: 0.73
+    phase: "Gas"
+    behavior: "Float"
+
+# ==========================================
+# Actions
+# ==========================================
+
+class Action:
+  name: str
+  type: Enum[Select, Swap, Photosynthesize, Disinfect]
+  target: Enum[Element, GridCell]
+  effect: str
+  
+  Select:
+    description: "Highlight and select a cell"
+    target: Enum[GridCell]
+    effect: "Highlights cell for interaction"
+    
+  Swap:
+    description: "Swap two adjacent cells"
+    target: Enum[GridCell, GridCell]
+    effect: "Exchanges positions of two adjacent cells"
+    
+  Photosynthesize:
+    description: "Trigger photosynthesis reaction"
+    target: Enum[GridCell]
+    effect: "Converts CO₂ + Light → Glucose + O₂"
+    
+  Disinfect:
+    description: "Destroy pests and ammonia"
+    target: Enum[GridCell]
+    effect: "Removes pests and neutralizes ammonia"
+
+# ==========================================
+# Game States
+# ==========================================
+
+class State:
+  name: str
+  status: Enum[Playing, Won, Cleared, Debugging]
+  
+  Playing:
+    description: "Active gameplay state"
+    effects: List[Action]
+    
+  Won:
+    description: "Game completion state"
+    requirements:
+      - All pests removed
+      - All ammonia eliminated
+      - At least one alcohol present
+      
+  Cleared:
+    description: "Clearance achieved (before final win)"
+    effects:
+      - Pests cleared
+      - Ammonia cleared
+      - Alcohol available
+
+# ==========================================
+# Relationships
+# ==========================================
+
+relationships:
+  - from: Element
+    to: Action
+    label: "Can perform"
+    example: "H2O Fall"
+    
+  - from: Action
+    to: Element
+    label: "Applies to"
+    example: "Photosynthesize → CO2"
+    
+  - from: State
+    to: Action
+    label: "Available during"
+    example: "Won → Restart"
+    
+  - from: Element
+    to: State
+    label: "Required for"
+    example: "H2O → Fall"
+    
+  - from: Element
+    to: Element
+    label: "Interacts with"
+    example: "CO2 + Light → Glucose + O2"
+    
+  - from: Action
+    to: Relationship
+    label: "Triggers"
+    example: "Photosynthesize → CO2, Light"

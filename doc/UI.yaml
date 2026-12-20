@@ -1,0 +1,309 @@
+# Bio-Alchemy Simulator UI Specification
+# User Interface Component & Styling Guide
+
+meta:
+  title: "Bio-Alchemy Simulator — UI"
+  framework: "React 18 / TypeScript"
+  styling: "TailwindCSS 3.4"
+  version: "0.2.0"
+  last_update: "2025-10-20"
+
+# ==========================================
+# COLOR PALETTE
+# ==========================================
+
+colors:
+  gradient_bg: "from-slate-950 via-purple-950/80 to-slate-900"
+  text_primary: "text-white"
+  text_secondary: "text-white/75"
+  border_primary: "border-white/10"
+  border_strong: "border-white/30"
+  bg_panel: "bg-white/5"
+  bg_panel_strong: "bg-slate-950/70"
+
+  # Element colors
+  H2O: {
+    symbol_color: "text-slate-800",
+    bg_color: "bg-white/80",
+    dot: "bg-white/80"
+  }
+  CO2: {
+    symbol_color: "text-white/90",
+    bg_color: "bg-white/25",
+    dot: "bg-white/30"
+  }
+  LIGHT: {
+    symbol_color: "text-yellow-900",
+    bg_color: "bg-yellow-300",
+    dot: "bg-yellow-300",
+    glow: "shadow-[0_0_10px_2px_rgba(250,204,21,0.55)]"
+  }
+  YEAST: {
+    symbol_color: "text-amber-100",
+    bg_color: "bg-amber-900",
+    dot: "bg-amber-800"
+  }
+  GLUCOSE: {
+    symbol_color: "text-green-100",
+    bg_color: "bg-green-700",
+    dot: "bg-green-600"
+  }
+  ALCOHOL: {
+    symbol_color: "text-purple-100",
+    bg_color: "bg-purple-700",
+    dot: "bg-purple-600"
+  }
+  O2: {
+    symbol_color: "text-slate-900",
+    bg_color: "bg-sky-300/90",
+    dot: "bg-sky-300"
+  }
+  PEST: {
+    symbol_color: "text-red-600",
+    bg_color: "bg-red-600",
+    dot: "bg-red-600",
+    animation: "animate-pulse"
+  }
+  NH3: {
+    symbol_color: "text-rose-100",
+    bg_color: "bg-rose-900",
+    dot: "bg-rose-800"
+  }
+
+# ==========================================
+# COMPONENTS
+# ==========================================
+
+components:
+  # --------------------------------------
+  # Board
+  # --------------------------------------
+  Board:
+    class: "GameBoard"
+    size: "10×15 grid"
+    cell_size: "min(8.5vw, 5.2vh)"
+    wrapper: ".rounded-lg.border.border-white/15.bg-slate-950/70.p-1.5.shadow-[0_0_40px_rgba(0,0,0,0.6)]"
+    grid_template: "repeat(10, var(--cell)) / repeat(15, var(--cell))"
+    font_size: "calc(var(--cell) * 0.34)"
+    border_style: "solid (changed from dashed)"
+
+  Cell:
+    type_empty:
+      class: ".border.border-solid.border-white/10.bg-black/30"
+    type_filled:
+      class: ".border.border-solid.border-white/10.[element_color]._flex.items-center.justify-center.leading-none"
+      ring_selected: "ring-2 ring-yellow-300 z-10"
+    type_multicell:
+      rounding: "rounded-tl/rounded-tr/rounded-bl/rounded-br based on position"
+      border_hiding: "border-r-0 / border-b-0 based on dx/dy"
+
+  # --------------------------------------
+  # Left Pane
+  # --------------------------------------
+  LeftPane:
+    id: "left-pane"
+    width: "w-full lg:w-80 shrink-0"
+    max_width: "max-w-xl"
+    padding: "p-4"
+    bg: "bg-white/5"
+    border: "border-white/10"
+    shadow: "backdrop-blur"
+    sections:
+      - TitleSection
+      - ManualSection
+      - StatsSection
+      - SettingSection
+
+  TitleSection:
+    icon: "🍷"
+    text: "t.title"
+    font: "font-black bg-gradient-to-r from-purple-300 via-green-300 to-amber-200 bg-clip-text text-transparent"
+    size_desktop: "text-xl sm:text-2xl"
+    toggle_button:
+      icon: "▲ / ▼"
+      position: "right side"
+      click: "setLeftPaneOpen(!leftPaneOpen)"
+
+  ManualSection:
+    icon: "📔"
+    text: "t.manual"
+    font: "text-base font-bold text-purple-300"
+    children:
+      - Action: "t.action"
+      - Phenomenon: "t.phenomenon"
+      - Gravity: "t.gravity"
+
+  StatsSection:
+    icon: "🔢"
+    text: "t.status"
+    font: "text-base font-bold"
+    separator: "border-t border-white/10 pt-3"
+    list_items: "HUD_ORDER elements"
+    layout: "flex items-center justify-between gap-2"
+    dot: "inline-block h-2 w-2 rounded-full [element_dot]"
+    count: "font-mono text-white/90"
+
+  SettingSection:
+    icon: "⚙"
+    text: "t.setting"
+    font: "text-base font-bold"
+    separator: "border-t border-white/10 pt-3"
+    bgm_toggle:
+      type: "checkbox"
+      class: "accent-purple-500"
+      label: "t.bgm"
+
+  # --------------------------------------
+  # Game Canvas
+  # --------------------------------------
+  GameBoardSection:
+    id: "board-section"
+    class: "order-1 lg:order-2 flex-1"
+
+  # --------------------------------------
+  # Cut-in / Overlay
+  # --------------------------------------
+  Cutin:
+    overlay: "fixed inset-0 z-50"
+    animation: "animate-cutin"
+    pointer_events: "pointer-events-none"
+    box: ".rounded-xl.border.border-white/30.bg-black/75.px-8.py-5.text-center.shadow-2xl.backdrop-blur"
+    title: ".text-2xl.font-black.tracking-widest.text-yellow-300"
+    formula: ".font-mono.text-sm.text-white/90"
+
+  Victory:
+    overlay: "fixed inset-0 z-40"
+    animation: "animate-victory"
+    bg: "bg-black/70.backdrop-blur-sm"
+    box: ".rounded-2xl.border.border-green-400/40.bg-slate-900/95.p-8.text-center"
+    emoji: ".text-4xl (🍷)"
+    title: ".text-2xl.font-black.text-green-300"
+    subtitle: ".text-sm.text-white/60"
+    button: ".rounded-lg.bg-purple-600.px-5.py-2.font-semibold (hover:bg-purple-500)"
+
+  # --------------------------------------
+  # Debug Corner
+  # --------------------------------------
+  DebugCorner:
+    position: "fixed bottom-2 right-2 z-40"
+    layout: "flex flex-col items-end gap-2"
+    toggle_button:
+      class: ".h-4.w-4.rounded-full.border.border-white/20.bg-white/10 (hover:bg-white/30)"
+    panel:
+      width: "w-48 rounded-lg"
+      bg: "bg-slate-900/95 border-white/15"
+      padding: "p-3"
+
+  # --------------------------------------
+  # Task Viewer (DEV)
+  # --------------------------------------
+  TaskViewer:
+    overlay: "fixed inset-0 z-50"
+    bg: "bg-black/80"
+    panel: ".max-w-2xl.mx-auto.mt-10.p-6.rounded-lg.border.border-white/30.bg-slate-800"
+
+# ==========================================
+# TYPOGRAPHY
+# ==========================================
+
+typography:
+  title:
+    size: "text-xl sm:text-2xl"
+    weight: "font-black"
+    gradient: "bg-gradient-to-r from-purple-300 via-green-300 to-amber-200 bg-clip-text text-transparent"
+
+  headers:
+    h1: "text-2xl font-black"
+    h2: "text-base font-bold"
+    h3: "text-sm font-bold"
+
+  body:
+    size: "text-[11px] sm:text-xs"
+    weight: "font-normal"
+
+  monospace: "font-mono text-white/90"
+
+  icons: "text-xl"
+
+# ==========================================
+# ANIMATIONS / TRANSITIONS
+# ==========================================
+
+animations:
+  cutin: "animate-cutin (fade-in scale) 1650ms duration"
+  victory: "animate-victory (float-in) ease-in-out"
+  pest_pulse: "animate-pulse infinite on PEST element"
+  selection_ring: "ring-2 ring-yellow-300 z-10"
+  toggle: "transition-all duration-200 ease-in-out"
+
+# ==========================================
+# RESPONSIVE BREAKPOINTS
+# ==========================================
+
+breakpoints:
+  mobile: "max-w-sm (≤ 640px)"
+  tablet: "md:block"
+  desktop: "lg:flex-row lg:block"
+  xl: "lg:p-4 min-h-screen"
+
+  behaviors:
+    stack_mobile: "flex flex-col"
+    side_by_side_desktop: "lg:flex-row"
+    hide_on_mobile: "hidden sm:inline-block"
+    expand_on_desktop: "lg:w-80 lg:shrink-0"
+
+# ==========================================
+# INTERACTION STATES
+# ==========================================
+
+states:
+  default:
+    style: "bg-white/5 border-white/10"
+  hover:
+    style: "hover:bg-white/10 hover:text-white"
+  active:
+    style: "bg-purple-600 active:scale-95"
+  selected:
+    style: "ring-2 ring-yellow-300 z-10"
+  disabled:
+    style: "opacity-50 cursor-not-allowed"
+
+# ==========================================
+# UI REQUIREMENTS
+# ==========================================
+
+ui_requirements:
+  # 必須スタイル
+  required_styles:
+    - "backdrop-blur on all panels"
+    - "solid border lines (not dashed)"
+    - "consistent width alignment for manual and status"
+    - "title displayed in left pane header"
+    - "left pane collapsible via toggle button"
+    - "BGM checkbox in Setting section"
+
+  # 視覚的一貫性
+  consistency:
+    element_colors: "Match CELL_STYLE config exactly"
+    panel_style: "All asides share bg-white/5 border-white/10 backdrop-blur"
+    spacing: "Use Tailwind spacing tokens (gap-3, p-4)"
+
+  # モバイル適合性
+  mobile:
+    touch_targets: "min 44px tap areas"
+    layout: "Stacked single column"
+    font_size: "Scaled down appropriately"
+    viewport: "user-scalable=no maximum-scale=1.0"
+
+  # アクセシビリティ
+  accessability:
+    aria_labels: "{cell.type} {x},{y} and 'empty {x},{y}'"
+    contrast: "All text readable over gradient bg"
+    focus_rings: "Visible focus indicators on all buttons"
+    keyboard_nav: "Tab navigation supported for game controls"
+
+  # パフォーマンス
+  performance:
+    pest_pulse: "Animate only once per pest (not full-board pulse)"
+    cutin_render: "Only render when cutin !== null"
+    victory_render: "Only render when won === true"

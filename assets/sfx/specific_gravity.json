@@ -1,0 +1,20 @@
+{
+  "reference": "水 (H2O) = 1.0",
+  "unit": "g/cm3",
+  "elements": {
+    "H2O": 1.0,
+    "CO2": { "gas": 0.00198, "liquid": 1.1, "solid_dry_ice": 1.56 },
+    "GLUCOSE": 1.54,
+    "ALCOHOL": 0.789,
+    "YEAST": 1.1,
+    "O2": 0.00143,
+    "PEST": 1.05,
+    "NH3": 0.73,
+    "LIGHT": 0.0
+  },
+  "game_logic": {
+    "falling": ["H2O", "CO2", "LIGHT", "YEAST"],
+    "floating": ["O2"],
+    "static": ["GLUCOSE", "ALCOHOL", "PEST", "NH3"]
+  }
+}

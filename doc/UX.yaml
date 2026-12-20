@@ -1,0 +1,259 @@
+# Bio-Alchemy Simulator UX Document
+# User Experience Design Specification
+
+meta:
+  title: "Bio-Alchemy Simulator — UX"
+  version: "0.2.0"
+  last_update: "2025-10-20"
+  scope: "All user-facing experiences (desktop + mobile)"
+  reviewers: ["developer", "designer", "qa"]
+
+# ==========================================
+# USER PERSONAS
+# ==========================================
+
+personas:
+  Player:      # 普通プレイヤー（初心者から中級者）
+    name: "Player"
+    goal: "Clear the board by removing all pests and ammonia, then brewing alcohol."
+    frustration_point: "Board state unclear; reaction conditions hard to satisfy."
+    exploration: "Wants to understand element mechanics but gets stuck."
+    preferred_action: "Learn rules slowly, rely on clear HUD feedback."
+
+  Strategist: # 戦略家（中級者～上級者）
+    name: "Strategist"
+    goal: "Optimize reaction chains, minimize waste, achieve completion efficiently."
+    frustration_point: "Board state fragmenting; multi-cell (2x2) stability issues."
+    exploration: "Explores hint mode, special techniques like alcohol burst."
+    preferred_action: "Plans board layout, exploits patterns."
+
+  Gamer:        # ゲーマier（中毒症患者）
+    name: "Gamer"
+    goal: "Play as long as possible; seek complexity and speed."
+    frustration_point: "Win condition delayed; state lag in win detection."
+    exploration: "Wants cutin animations, special move effects, randomness system."
+    preferred_action: "Skips tutorial content, demands more features."
+
+# ==========================================
+# SCREEN LAYOUTS
+# ==========================================
+
+screens:
+  GAME:         # ゲーム画面（main screen）
+    class: "App"
+    description: "Core gameplay view with left pane and board."
+
+    layout: "flexbox column lg:flex-row"
+    panes: "Two panes side by side on large screens, stacked on mobile"
+
+    left_pane:
+      position: "order-3 lg:order-1"
+      width: "w-full lg:w-80 shrink-0"
+      max_width: "lg:max-w-xl"
+      behavior: "Collapsible with toggle button at top"
+      sections:
+        - title: "🍷 Title (visible when open)"
+          content: Game title with gradient text
+        - title: "📔 Manual"
+          subtitle: Action / Phenomenon / Gravity
+          content: Reaction rules + gravity rules (CO2 fall, NH3 float, PEST fall)
+        - title: "🔢 Stats"
+          content: Element counts (HUD)
+        - title: "⚙ Setting"
+          content: BGM toggle checkbox
+
+    board_pane:
+      position: "order-1 lg:order-2"
+      width: "flex-1"
+      growth: "proportional to remaining space"
+      behavior: "Resizable but min-width enforced"
+
+    header:
+      visible: false      # moved into left pane
+      behavior: "Title moved to left pane header"
+
+  TASKS:         # Debug task viewer (dev only)
+    overlay: "full-screen"
+    behavior: "Overlay modal with close button"
+
+  VICTORY:       # Win screen
+    overlay: "modal full-screen"
+    animation: "Victory animation"
+    behavior: "Appears after checkWin triggers"
+
+  DEBUG:         # Debug corner
+    position: "fixed bottom-2 right-2"
+    visibility: "toggle button only (no menu shown unless debug enabled)"
+
+# ==========================================
+# INTERACTION FLOWS
+# ==========================================
+
+interaction_flows:
+  SELECT_SWAP:
+    flow: "Select cell A → Select adjacent cell B → Swap elements"
+    steps:
+      1. Click cell A (state: selected=true, visual: yellow ring)
+      2. Click adjacent cell B (if valid swap)
+      3. Elements exchanged, play 'swap' sound
+    validation: "Adjacent must be Manhattan distance 1; both must be 1x1 (not 2x2)"
+
+  PHOTOSYNTHESIS:
+    flow: "Click LIGHT cell → Check conditions → Execute reaction"
+    conditions:
+      - H2O count ≥ 6 within radius
+      - CO2 count ≥ 6 within radius
+      - LIGHT count ≥ 6 within radius
+    result: "Glucose(2x2) spawned + O₂×6 spawned"
+    sound: 'photosynthesis'
+    cutin: "PHOTOSYNTHESIS — 6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂"
+
+  FERMENTATION:
+    flow: "Automatic when Glucose(2x2) touches Yeast×4"
+    detection: "Adjacency check around 2x2 block (all 12 neighbors)"
+    result: "Glucose → Alcohol + O₂×4"
+    sound: 'fermentation'
+    cutin: "FERMENTATION — C₆H₁₂O₆ → 2C₂HⅤ₅OH + 4O₂"
+
+  DISINAFICATION:
+    flow: "Automatic when Alcohol(2x2) adjacent to PEST or NH3"
+    result: "Destroy adjacent pests and ammonia"
+    sound: 'pest_destroy'
+    cutin: "DISINFICATION — C₂H₅OH sterilizes the contaminants"
+
+  WIN:
+    flow: "Check condition triggers → Win screen appears"
+    check: every tick after reactions
+    status: "All PEST=0 AND NH3=0 AND ALCOHOL≥1"
+
+# ==========================================
+# PHYSICS / GRAVITY
+# ==========================================
+
+physics:
+  reference: "水 (H2O) = 1.0"
+  data_source: "src/game/physics.json"
+  unit_specific_gravity: "g/cm3"
+  unit_relative_speed: "x (water = 1.0)"
+
+  element_behaviors:
+    H2O:      { specific_gravity: 1.0,    relative_speed: 1.0, behavior: "fall"  }
+    CO2:      { specific_gravity: 0.00198, relative_speed: 1.2, behavior: "fall"  }
+    LIGHT:    { specific_gravity: 0.0,    relative_speed: 0.0, behavior: "fall"  }
+    YEAST:    { specific_gravity: 1.1,    relative_speed: 1.2, behavior: "fall"  }
+    GLUCOSE:  { specific_gravity: 1.54,   relative_speed: 0.0, behavior: "heavy" }
+    ALCOHOL:  { specific_gravity: 0.789,  relative_speed: 0.0, behavior: "heavy" }
+    O2:       { specific_gravity: 0.00143, relative_speed: 3.0, behavior: "float" }
+    PEST:     { specific_gravity: 1.05,   relative_speed: 1.0, behavior: "fall"  }
+    NH3:      { specific_gravity: 0.73,   relative_speed: 2.8, behavior: "float" }
+
+  co2_sinking_rule:
+    title: "CO2を落下させるために"
+    rule_ja: "水4 + 酵母4が塊化すると自重が重くなり、何でも下に沈む。気体は横に逃げる。"
+    rule_en: "Water x4 + Yeast x4 cluster to add self-weight, dragging anything down. Gas escapes sideways."
+    mechanics:
+      - "CO2 は本来気体（比重 0.00198）だが、ゲームでは落下する"
+      - "水4個と酵母4個が隣接して塊（クラスタ）になると自重が加算される"
+      - "塊の自重に勝てない気体は横に逃げる（上昇せず横移動）"
+      - "NH3 (比重 0.73) は水より軽いため浮遊する"
+      - "PEST (比重 1.05) は水より重いため落下する"
+    player_strategy: "CO2を盤面下部に誘導するには、まず水4+酵母4の塊を作って自重を生成する"
+
+# ==========================================
+# LEFT PANE TOGGLE
+# ==========================================
+
+left_pane_toggle:
+  state: "leftPaneOpen (useState, default true)"
+  control: "Click on the title row (🍷 + title) to collapse/expand"
+  indicator: "▲ when open / ▼ when closed"
+  behavior_collapsed: "Pane shrinks to a narrow bar showing only the title row"
+  scope: "Toggles the ENTIRE left pane (manual + stats + setting)"
+  persistence: "Not persisted across reloads (session-only)"
+  mobile: "Tapping the title row collapses the pane to give the board full width"
+
+# ==========================================
+# HAPTIC / FEEL DESIGN
+# ==========================================
+
+audiovisual_feedback:
+  click:
+    visual: "Border highlight + cursor change"
+    audio: "Click sound"
+
+  swap:
+    visual: "Quick position flash effect"
+    audio: "Swap sound"
+
+  photosynthesis:
+    visual: "Cutin overlay + glow animation"
+    audio: "Photosynthesis fan sound"
+    color_pulse: "Green pulse wave spreading from center"
+
+  fermentation:
+    visual: "Yellow→purple swirl across 2x2"
+    audio: "Bubbling sound"
+
+  disinfection:
+    visual: "Red fade out + ripple effect on pest"
+    audio: "Pest destruction squap"
+
+  evaporate:
+    visual: "White smoke particles rising"
+    audio: "Whistle whistle"
+
+  victory:
+    visual: "Victory box + confetti"
+    audio: "Victory fan sound"
+
+# ==========================================
+# MOBILE OPTIMIZATION
+# ==========================================
+
+mobile_rules:
+  button_touch_target: "min 44px × 44px"
+  viewport: "user-scalable=no maximum-scale=1.0"
+  layout_stack: "Stacked vertically (not side-by-side)"
+  left_pane: "Overlay or drawer on small screens"
+  board_zoom: "Min(8.5vw, 5.2vh) per cell"
+  tap_sensitivity: "Toggle A/A selection immediately on tap"
+
+# ==========================================
+# UX REQUIREMENTS
+# ==========================================
+
+ux_requirements:
+  # 核心要求
+  principle_one: "Clear feedback for every action"
+    detail: "Every action produces visual + audio feedback (no silent operations)"
+
+  principle_two: "Progressive disclosure"
+    detail: "Manual details revealed step by step; not dumped upfront"
+
+  principle_three: "Consistent interaction model"
+    detail: "Same action always behaves the same way; no magic interactions"
+
+  # 必須要素
+  required_elements:
+    - manual_section: "Action / Phenomenon / Gravity / Setting"
+    - hud_stats: "Live element counts visible during play"
+    - cutin: "Chemical formula display on major reactions"
+    - collapse_panel: "Left pane collapsible via toggle button"
+    - bgm_toggle: "Global BGM control in Setting section"
+
+  # 不良品防止
+  anti_bottleneck:
+    fragmentation: "Prevent fragmentation of multi-cell blocks on all swaps"
+    double_reaction: "Use reactedThisTick flag to prevent double reactions"
+    anchor_losing: "Every 2x2 block maintains single anchor (top-left)"
+
+  # 適合性要件
+  compliance:
+    observations: "Board geometry follows 10×15 grid with correct cell sizes"
+    game_logic: "Physics matches elemental behaviors (fall/float/static)"
+
+  # 要件監基準
+  validation:
+    manual_vs_behavior: "Manualgravity rules match physics data exactly"
+    hud_accuracy: "HUD counts reflect internal board state precisely"
+    win_detection: "Win screen triggers immediately after last reaction tick"

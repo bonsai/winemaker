@@ -29,3 +29,7 @@ game28.dta
 
 # Log files
 warnings.log
+
+# auto-added by cleanup 2026-12-20
+dist/
+node_modules/

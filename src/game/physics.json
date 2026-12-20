@@ -1,0 +1,19 @@
+{
+  "reference": "水 (H2O) = 1.0",
+  "unit": "g/cm3",
+  "relative_speed": {
+    "reference": 1.0,
+    "unit": "x"
+  },
+  "elements": {
+    "H2O": { "specific_gravity": 1.0, "relative_speed": 1.0 },
+    "CO2": { "specific_gravity": 0.00198, "relative_speed": 1.2 },
+    "LIGHT": { "specific_gravity": 0.0, "relative_speed": 0.0 },
+    "YEAST": { "specific_gravity": 1.1, "relative_speed": 1.2 },
+    "GLUCOSE": { "specific_gravity": 1.54, "relative_speed": 0.0 },
+    "ALCOHOL": { "specific_gravity": 0.789, "relative_speed": 0.0 },
+    "O2": { "specific_gravity": 0.00143, "relative_speed": 3.0 },
+    "PEST": { "specific_gravity": 1.05, "relative_speed": 1.0 },
+    "NH3": { "specific_gravity": 0.73, "relative_speed": 2.8 }
+  }
+}
